@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Study Hub Offline</title>
+<style>
+:root{
+  --bg1:#e2e8f0; --bg2:#cbd5e1; --card:#fff; --text:#0f172a; --muted:#64748b;
+  --green:#10b981; --blue:#2563eb; --gray:#64748b; --red:#ef4444; --amber:#f59e0b;
+  --border:#e2e8f0; --shadow:0 10px 30px rgba(15,23,42,.08); --radius:22px;
+}
+body.dark{
+  --bg1:#0f172a; --bg2:#111827; --card:#0b1220; --text:#e5e7eb; --muted:#94a3b8;
+  --border:#1f2937; --shadow:0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+body{
+  margin:0; font-family:Arial,sans-serif; color:var(--text);
+  background:linear-gradient(135deg,var(--bg1),var(--bg2));
+  padding:20px; transition:.2s;
+}
+.container{max-width:1280px;margin:auto}
+.card{
+  background:var(--card); border-radius:var(--radius); padding:22px;
+  box-shadow:var(--shadow); margin-bottom:20px; border:1px solid var(--border)
+}
+.login-box{max-width:430px;margin:90px auto;text-align:center}
+h1,h2,h3,p{margin-top:0}
+.small{color:var(--muted);font-size:14px;line-height:1.5}
+input,select,textarea{
+  width:100%; padding:14px; border-radius:14px; border:1px solid #cbd5e1;
+  margin-top:14px; font-size:15px; outline:none; background:var(--card); color:var(--text)
+}
+button{
+  border:none; cursor:pointer; padding:12px 16px; border-radius:14px;
+  margin-top:10px; font-weight:bold
+}
+button:disabled{opacity:.6;cursor:not-allowed}
+.green-btn{background:var(--green);color:#fff}.blue-btn{background:var(--blue);color:#fff}
+.gray-btn{background:var(--gray);color:#fff}.red-btn{background:var(--red);color:#fff}
+.amber-btn{background:var(--amber);color:#fff}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{
+  background:#eef2ff;color:#1e293b;padding:10px 14px;border-radius:999px;
+  font-weight:bold;border:1px solid var(--border)
+}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.subject-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px;align-items:start}
+.dashboard-hero{
+  padding:24px;border-radius:24px;
+  background:radial-gradient(circle at top right, rgba(37,99,235,.18), transparent 30%),
+             radial-gradient(circle at bottom left, rgba(16,185,129,.16), transparent 30%),
+             var(--card);
+  border:1px solid var(--border);box-shadow:var(--shadow);margin-bottom:20px
+}
+.hero-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:16px}
+.stat{background:#f8fafc;border:1px solid var(--border);border-radius:18px;padding:14px}
+.stat .num{font-size:28px;font-weight:800;color:var(--text);margin-top:6px}
+.subject-header{
+  color:#fff;padding:14px 16px;border-radius:16px;font-size:20px;font-weight:bold;margin-bottom:12px
+}
+.math{background:linear-gradient(135deg,#3b82f6,#06b6d4)}
+.science{background:linear-gradient(135deg,#22c55e,#10b981)}
+.sst{background:linear-gradient(135deg,#8b5cf6,#6366f1)}
+.marathi{background:linear-gradient(135deg,#ef4444,#f97316)}
+.progress-wrap{margin-top:10px;margin-bottom:12px;background:#e2e8f0;border-radius:999px;overflow:hidden;height:12px}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#10b981,#22c55e);transition:.3s}
+.chapter{border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--card);margin-bottom:10px}
+.chapter summary{
+  cursor:pointer;padding:14px;font-weight:700;background:#f8fafc;color:var(--text);list-style:none;outline:none
+}
+.chapter summary::-webkit-details-marker{display:none}
+.chapter[open] summary{border-bottom:1px solid var(--border)}
+.chapter .content{padding:14px;color:var(--text);background:var(--card)}
+.note{
+  background:#f8fafc;padding:10px 12px;border-radius:12px;margin-bottom:10px;border:1px solid var(--border);color:var(--text)
+}
+.option{display:block;width:100%;text-align:left;background:#f8fafc;margin-bottom:10px;border:1px solid var(--border);color:var(--text)}
+.correct{background:#10b981 !important;color:#fff !important;border-color:#10b981 !important}
+.wrong{background:#ef4444 !important;color:#fff !important;border-color:#ef4444 !important}
+.hidden{display:none !important}
+.split{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+@media(max-width:900px){.split{grid-template-columns:1fr}}
+.flashcard{
+  min-height:220px;display:flex;align-items:center;justify-content:center;text-align:center;
+  padding:24px;border:2px dashed var(--border);border-radius:18px;background:linear-gradient(180deg,#fff,#f8fafc);
+  user-select:none;cursor:pointer;font-size:22px;line-height:1.5;color:var(--text)
+}
+.meta-row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.tag{display:inline-block;margin-right:6px;margin-top:6px;padding:6px 10px;border-radius:999px;background:#e2e8f0;font-size:12px;font-weight:700;color:var(--text)}
+.section-title{margin:18px 0 10px;font-size:18px;font-weight:800}
+.badge-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:10px}
+.badge{padding:14px;border-radius:16px;background:#f8fafc;border:1px solid var(--border);text-align:center;color:var(--text)}
+.badge.locked{opacity:.45}
+.theme-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.paper{border:1px solid var(--border);border-radius:20px;padding:18px;background:var(--card);color:var(--text)}
+.exam-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;margin-bottom:10px}
+.levelbar{height:12px;border-radius:999px;background:#e2e8f0;overflow:hidden;margin-top:8px}
+.levelfill{height:100%;background:linear-gradient(90deg,#8b5cf6,#2563eb);width:0%}
+
+/* Revision note styling */
+.rev-box{border-radius:18px;padding:14px;margin-bottom:12px;border:1px solid var(--border)}
+.rev-pointers{background:linear-gradient(135deg, rgba(37,99,235,.12), rgba(6,182,212,.10))}
+.rev-mind{background:linear-gradient(135deg, rgba(139,92,246,.12), rgba(236,72,153,.10))}
+.rev-notes{background:linear-gradient(135deg, rgba(16,185,129,.12), rgba(34,197,94,.10))}
+.mindline{
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;line-height:1.8
+}
+.branch{
+  display:inline-block;padding:7px 10px;border-radius:999px;font-size:12px;font-weight:700;color:#fff
+}
+.branch.a{background:#2563eb}.branch.b{background:#10b981}.branch.c{background:#f59e0b}.branch.d{background:#ef4444}.branch.e{background:#8b5cf6}
+.tree{
+  margin-top:10px;font-family:Arial,sans-serif;font-size:14px;line-height:1.8;white-space:normal
+}
+.tree b{display:inline-block;margin-bottom:4px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(() => {
+  const todayISO=()=>new Date().toISOString().slice(0,10);
+  const addDays=(iso,d)=>{const x=new Date(iso+'T00:00:00');x.setDate(x.getDate()+d);return x.toISOString().slice(0,10)};
+
+  const subjects=[
+    {
+      name:'Mathematics', className:'math', book:'Ganita Prakash',
+      notes:[
+        {chapter:'A Square and a Cube', points:['Squares are numbers multiplied by themselves.','Cubes are numbers multiplied three times.','Perfect squares and cubes follow patterns.'], mindMap:['Squares & Cubes','Square numbers','Cube numbers','Patterns'], quickNotes:'A square is \(n^2\) and a cube is \(n^3\). Learn common values like 4²=16 and 3³=27.'},
+        {chapter:'Power Play', points:['Power means repeated multiplication.','Base is the repeated number.','Exponent tells how many times to multiply.'], mindMap:['Power Play','Base','Exponent','Rules'], quickNotes:'Powers help write repeated multiplication quickly. Example: 2³ = 2×2×2 = 8.'},
+        {chapter:'A Story of Numbers', points:['Numbers can be grouped into patterns.','Place value helps read large numbers.','Prime and composite numbers are different.'], mindMap:['Story of Numbers','Place value','Patterns','Prime/Composite'], quickNotes:'This chapter builds number sense. Use place value and patterns to understand large numbers easily.'},
+        {chapter:'Quadrilaterals', points:['A quadrilateral has four sides.','Angles inside add up to 360°.','Types include square, rectangle, parallelogram, trapezium.'], mindMap:['Quadrilaterals','4 sides','4 angles','Special types'], quickNotes:'A quadrilateral is a four-sided polygon. Special types are known by side length and angle properties.'}
+      ]
+    },
+    {
+      name:'Science', className:'science', book:'Curiosity',
+      notes:[
+        {chapter:'The Wonderful World of Science', points:['Science is based on observation.','Experiments help test ideas.','Questions lead to discovery.'], mindMap:['Science World','Observe','Experiment','Discover'], quickNotes:'Science helps us understand the world by observing, asking questions, and testing ideas carefully.'},
+        {chapter:'Materials Around Us', points:['Materials have properties.','Some materials dissolve in water.','Hardness, texture, and shape matter.'], mindMap:['Materials','Properties','Solubility','Hardness'], quickNotes:'Different materials are used for different purposes because they have different properties.'},
+        {chapter:'Living World', points:['Living things grow and reproduce.','They need food, water, and air.','Habitats provide suitable living conditions.'], mindMap:['Living World','Growth','Needs','Habitats'], quickNotes:'Plants and animals are living things. They need a suitable habitat to survive and grow.'},
+        {chapter:'Force and Motion', points:['Force is a push or pull.','Motion means movement.','Friction opposes motion.'], mindMap:['Force & Motion','Push','Pull','Friction'], quickNotes:'Force can start, stop, or change motion. Friction slows objects and helps us walk safely.'}
+      ]
+    },
+    {
+      name:'SST', className:'sst', book:'Exploring Society: India and Beyond',
+      notes:[
+        {chapter:'Natural Resources and Their Use', points:['Resources come from nature.','People use resources for daily needs.','Conservation saves resources for the future.'], mindMap:['Resources','Natural','Human use','Conservation'], quickNotes:'Natural resources like water, soil, and forests are important. Use them carefully to avoid waste.'},
+        {chapter:'Reshaping India’s Political Map', points:['India’s states and boundaries changed over time.','Maps help understand political changes.','Language, culture, and administration matter.'], mindMap:['Political Map','Boundaries','States','Changes'], quickNotes:'Political maps show administrative regions. Boundaries changed as India developed new states and regions.'},
+        {chapter:'The Rise of the Marathas', points:['Marathas became a strong regional power.','Leadership and administration were important.','They influenced politics in western India.'], mindMap:['Marathas','Power','Leadership','Administration'], quickNotes:'The Marathas rose as a major power through strong leadership, strategy, and efficient rule.'},
+        {chapter:'The Colonial Era in India', points:['British rule changed politics and economy.','Many Indians resisted colonial rule.','Colonialism affected trade, land, and society.'], mindMap:['Colonial Era','British rule','Resistance','Impact'], quickNotes:'Colonial rule changed Indian life in many ways. It affected trade, laws, and the daily lives of people.'}
+      ]
+    },
+    {
+      name:'Marathi', className:'marathi', book:'Marathi [II] Language / Sulabh Bharati',
+      notes:[
+        {chapter:'मराठी भाषा आणि व्याकरण', points:['भाषा म्हणजे संवादाचे साधन.','व्याकरण वाक्य शुद्ध करते.','शब्द, वाक्य, आणि चिन्हे महत्त्वाची आहेत.'], mindMap:['मराठी व्याकरण','शब्द','वाक्य','चिन्हे'], quickNotes:'व्याकरणामुळे लेखन आणि बोलणे बरोबर होते. रोज वाक्यरचना आणि शब्दलेखन सराव करा.'},
+        {chapter:'गद्य व पद्य', points:['गद्य म्हणजे सरळ लेखन.','पद्य म्हणजे काव्यात्मक लेखन.','अर्थ समजून वाचन करणे महत्त्वाचे.'], mindMap:['गद्य व पद्य','गद्य','पद्य','अर्थ'], quickNotes:'गद्य आणि पद्य वाचनाने भाषा समजते. भावार्थ, आशय आणि योग्य उच्चार सराव करा.'},
+        {chapter:'लेखन कौशल्य', points:['छोटे परिच्छेद स्पष्ट लिहा.','पत्रलेखन आणि निबंध महत्त्वाचे.','विचार क्रमाने मांडणे गरजेचे.'], mindMap:['लेखन कौशल्य','परिच्छेद','पत्र','निबंध'], quickNotes:'लेखनात स्पष्टता, नीटनेटकेपणा, आणि योग्य शब्दांचा वापर खूप महत्त्वाचा असतो.'},
+        {chapter:'शब्दसंपत्ती', points:['नवीन शब्द रोज शिका.','समानार्थी आणि विरुद्धार्थी शब्द वापरा.','शब्दांचा वाक्यात उपयोग करा.'], mindMap:['शब्दसंपत्ती','नवे शब्द','समानार्थी','विरुद्धार्थी'], quickNotes:'शब्दसंपत्ती वाढली की बोलणे आणि लेखन दोन्ही सुधारतात. रोज किमान काही शब्द शिका.'}
+      ]
+    }
+  ];
+
+  const examPapers={Mathematics:[{title:'Mathematics - Set 1',total:100,sections:[{name:'Section A - Very Short Answer',marks:20,qs:['1. Solve: 12 + 18.','2. Write the square of 9.','3. Find the cube of 2.','4. Simplify: 3 × 7.','5. What is 100 ÷ 5?']},{name:'Section B - Short Answer',marks:30,qs:['6. Explain the difference between a square and a cube.','7. Find the perimeter of a rectangle with sides 8 cm and 5 cm.','8. Evaluate 4^3.','9. Write first five multiples of 6.','10. Solve 45 - 19.']},{name:'Section C - Application',marks:30,qs:['11. A classroom has 24 benches, each bench seats 2 students. How many students?','12. A number is divisible by 3 and 5. Give two examples.','13. Find the area of a rectangle of length 10 cm and breadth 6 cm.']},{name:'Section D - Higher Order',marks:20,qs:['14. Create a pattern using square numbers up to 10.','15. Explain how powers help in writing large numbers.']}]}],Science:[{title:'Science - Set 1',total:100,sections:[{name:'Section A - Very Short Answer',marks:20,qs:['1. Name the gas used in respiration.','2. What is the state of water at room temperature?','3. Name the root part that anchors the plant.','4. What is force?','5. Name one natural material.']},{name:'Section B - Short Answer',marks:30,qs:['6. Explain photosynthesis in one paragraph.','7. Differentiate between living and non-living things.','8. Write two uses of force in daily life.','9. What are materials made of?','10. Why do living things need water?']},{name:'Section C - Application',marks:30,qs:['11. Why do plants bend towards sunlight?','12. Give an example of push and pull from home.','13. Explain why iron sinks in water but wood floats.']},{name:'Section D - Higher Order',marks:20,qs:['14. Design a small experiment to test force.','15. Write how you would conserve materials at home.']}]}],SST:[{title:'SST - Set 1',total:100,sections:[{name:'Section A - Very Short Answer',marks:20,qs:['1. What is a resource?','2. Name the law-making body.','3. Name one natural resource.','4. Who were the Marathas?','5. Name one effect of colonial rule.']},{name:'Section B - Short Answer',marks:30,qs:['6. Write two uses of resources.','7. Explain why boundaries of states change.','8. Describe one contribution of the Marathas.','9. What is colonialism?','10. Why should resources be conserved?']},{name:'Section C - Application',marks:30,qs:['11. How does geography affect settlement?','12. Give one example of how people use land resources.','13. Explain why good laws are important in a democracy.']},{name:'Section D - Higher Order',marks:20,qs:['14. Compare natural and human-made resources.','15. Describe how history helps us understand today’s society.']}]}],Marathi:[{title:'Marathi - Set 1',total:100,sections:[{name:'Section A - व्याकरण',marks:20,qs:['1. लिहा: जल म्हणजे काय?','2. वाक्य पूर्ण करा: मी शाळेत ... जातो.','3. विरुद्धार्थी शब्द लिहा: मोठा.','4. समानार्थी शब्द लिहा: घर.','5. योग्य शब्द निवडा: फुल / फूल.']},{name:'Section B - वाचन आणि समज',marks:30,qs:['6. एखाद्या छोट्या परिच्छेदाचा अर्थ सांगा.','7. कवितेचा भावार्थ लिहा.','8. दिलेल्या उताऱ्यातील मुख्य कल्पना लिहा.','9. वाचन का महत्त्वाचे आहे?','10. शब्दांचे अर्थ लिहा.']},{name:'Section C - लेखन',marks:30,qs:['11. तुमच्या आवडत्या छंदावर 5-6 वाक्ये लिहा.','12. शाळेवरील लघुनिबंध लिहा.','13. मित्राला पत्र लिहिण्याचे मुद्दे सांगा.']},{name:'Section D - उपयोजित लेखन',marks:20,qs:['14. एक सूचना लिहा.','15. एका घटनेची बातमी लिहा.']}]}]};
+
+  const app=document.getElementById('app');
+  const k={progress:s=>'progress_'+s,scores:'quizScores',badges:'badges',notes:'voiceNotes',flash:'study_cards'};
+  let page='login', studentName='', selectedSubjectIndex=null, currentQuestions=[], currentIndex=0, score=0, timer=null, timeLeft=15, userAnswers=[], points=+(localStorage.getItem('points')||0), streak=+(localStorage.getItem('streak')||0), cards=null, flashIndex=0, flipped=false, subjectChoice='All';
+
+  document.body.classList.toggle('dark', localStorage.getItem('theme')==='dark');
+
+  function progress(s){return JSON.parse(localStorage.getItem(k.progress(s))||'{}')}
+  function saveProgress(s,c){const d=progress(s);d[c]=true;localStorage.setItem(k.progress(s),JSON.stringify(d)); awardPoints(10)}
+  function done(s,c){return !!progress(s)[c]}
+  function scores(){return JSON.parse(localStorage.getItem(k.scores)||'{}')}
+  function saveScore(s,v){const d=scores();(d[s]||(d[s]=[])).push(v); localStorage.setItem(k.scores,JSON.stringify(d)); localStorage.setItem('lastQuizScore',v)}
+  function badges(){return JSON.parse(localStorage.getItem(k.badges)||'{}')}
+  function saveBadges(){localStorage.setItem(k.badges,JSON.stringify({Beginner:points>=10,Explorer:points>=50,Champion:points>=100,Streak7:streak>=7}))}
+  function awardPoints(n){points+=n; localStorage.setItem('points',String(points)); saveBadges()}
+  function navButtons(){return `<button class="blue-btn" id="dashboardBtn">Dashboard</button><button class="blue-btn" id="revisionBtn">Revision Notes</button><button class="blue-btn" id="progressBtn">Progress</button><button class="blue-btn" id="examBtn">Exam Revision</button><button class="blue-btn" id="flashBtn">Flashcards</button><button class="blue-btn" id="plannerBtn">Planner</button><button class="blue-btn" id="notesBtn">Notes</button><button class="blue-btn" id="settingsBtn">Settings</button>`}
+  function bindNav(){[['dashboardBtn','dashboard'],['revisionBtn','revision'],['progressBtn','progress'],['examBtn','exam'],['flashBtn','flashcards'],['plannerBtn','planner'],['notesBtn','notes'],['settingsBtn','settings']].forEach(([id,p])=>{const el=document.getElementById(id); if(el) el.onclick=()=>{page=p; render()}})}
+
+  function render(){
+    if(page==='login') return login();
+    if(page==='dashboard') return dashboard();
+    if(page==='revision') return revision();
+    if(page==='quiz') return quiz();
+    if(page==='result') return result();
+    if(page==='progress') return progressPage();
+    if(page==='exam') return exam();
+    if(page==='settings') return settings();
+    if(page==='notes') return notesPage();
+    if(page==='flashcards') return flashcardsPage();
+    if(page==='planner') return plannerPage();
+  }
+
+  function login(){
+    app.innerHTML=`<div class="login-box card"><h1>Student Login</h1><p class="small">Enter your name to continue.</p><input id="nameInput" placeholder="Enter your name"/><button class="green-btn" id="loginBtn">Enter Dashboard</button></div>`;
+    document.getElementById('loginBtn').onclick=()=>{const v=document.getElementById('nameInput').value.trim(); if(!v) return; studentName=v; page='dashboard'; render()}
+  }
+
+  function chapterHTML(s){
+    return s.notes.map((n, idx)=>{
+      const colors=['#2563eb','#10b981','#8b5cf6','#ef4444','#f59e0b'];
+      const c=colors[idx%colors.length];
+      return `
+      <div class="chapter">
+        <details>
+          <summary>${n.chapter} ${done(s.name,n.chapter)?'✓':''}</summary>
+          <div class="content">
+            <div class="rev-box rev-pointers" style="border-left:6px solid ${c};">
+              <b>📌 Pointers</b>
+              <ul style="margin:10px 0 0 18px;padding:0;">
+                ${n.points.map(p=>`<li style="margin:6px 0;">${p}</li>`).join('')}
+              </ul>
+            </div>
+            <div class="rev-box rev-mind" style="border-left:6px solid ${c};">
+              <b>🧠 Mind Map</b>
+              <div class="mindline">
+                <span class="branch a">${n.mindMap[0]}</span>
+                <span>➜</span>
+                <span class="branch b">✨ ${n.mindMap[1]}</span>
+                <span class="branch c">🔎 ${n.mindMap[2]}</span>
+                <span class="branch d">✅ ${n.mindMap[3]}</span>
+              </div>
+              <div class="tree">
+                <b>Branch style:</b><br>
+                🌿 ${n.mindMap[0]}<br>
+                &nbsp;&nbsp;├─ ✨ ${n.mindMap[1]}<br>
+                &nbsp;&nbsp;├─ 🔎 ${n.mindMap[2]}<br>
+                &nbsp;&nbsp;└─ ✅ ${n.mindMap[3]}
+              </div>
+            </div>
+            <div class="rev-box rev-notes" style="border-left:6px solid ${c};">
+              <b>📝 Notes</b>
+              <div style="margin-top:8px;line-height:1.7;">${n.quickNotes}</div>
+            </div>
+            <button class="green-btn mark-btn" data-subject="${s.name}" data-chapter="${n.chapter}">
+              ${done(s.name,n.chapter)?'Completed':'Mark Complete'}
+            </button>
+          </div>
+        </details>
+      </div>`;
+    }).join('');
+  }
+
+  function dashboard(){
+    let html=`<div class="container"><div class="dashboard-hero"><div class="topbar"><div><h2>Welcome, ${studentName}</h2><p class="small">Offline study hub with saved progress.</p></div><div class="nav">${navButtons()}</div></div><div class="toolbar"><input id="searchInput" style="max-width:420px" placeholder="Search chapters..." /><div class="pill">Points: ${points}</div><div class="pill">Streak: ${streak} days</div><div class="pill">Level: ${Math.floor(points/100)+1}</div></div><div class="hero-grid"><div class="stat"><div class="small">Subjects</div><div class="num">${subjects.length}</div></div><div class="stat"><div class="small">Last Score</div><div class="num">${localStorage.getItem('lastQuizScore')||0}</div></div><div class="stat"><div class="small">Badges</div><div class="num">${Object.values(badges()).filter(Boolean).length}</div></div></div></div><div class="subject-grid">`;
+    subjects.forEach((s,i)=>{
+      const completed=s.notes.filter(n=>done(s.name,n.chapter)).length,total=s.notes.length,percent=Math.round(completed/total*100);
+      html+=`<div class="card subject-card" data-search="${s.name} ${s.book} ${s.notes.map(n=>n.chapter+' '+n.points.join(' ')).join(' ')}"><div class="subject-header ${s.className}">${s.name} - ${s.book}</div><div class="small">Chapter progress: ${completed}/${total}</div><div class="progress-wrap"><div class="progress-fill" style="width:${percent}%"></div></div><h3>Revision Topics</h3>${chapterHTML(s)}<button class="green-btn quiz-btn" data-index="${i}">Start Quiz</button></div>`;
+    });
+    html+='</div></div>'; app.innerHTML=html; bindNav();
+    document.getElementById('searchInput').oninput=function(){const q=this.value.toLowerCase(); document.querySelectorAll('.subject-card').forEach(c=>c.classList.toggle('hidden', !c.dataset.search.toLowerCase().includes(q)))};
+    document.querySelectorAll('.mark-btn').forEach(b=>b.onclick=()=>{saveProgress(b.dataset.subject,b.dataset.chapter); render()});
+    document.querySelectorAll('.quiz-btn').forEach(b=>b.onclick=()=>startQuiz(+b.dataset.index));
+  }
+
+  function revision(){
+    let html=`<div class="container"><div class="card topbar"><div><h2>Revision Notes</h2><p class="small">Colorful chapter-wise notes, pointers, and mind maps.</p></div><div class="nav">${navButtons()}</div></div>`;
+    subjects.forEach(s=>html+=`<div class="card"><div class="subject-header ${s.className}">${s.name} - ${s.book}</div>${chapterHTML(s)}</div>`);
+    html+='</div>'; app.innerHTML=html; bindNav();
+    document.querySelectorAll('.mark-btn').forEach(b=>b.onclick=()=>{saveProgress(b.dataset.subject,b.dataset.chapter); render()});
+  }
+
+  function startQuiz(i){ selectedSubjectIndex=i; currentQuestions=[...subjects[i].questions].sort(()=>Math.random()-.5); currentIndex=0; score=0; userAnswers=[]; timeLeft=15; page='quiz'; startTimer(); render() }
+  function startTimer(){ clearInterval(timer); timer=setInterval(()=>{timeLeft--; const t=document.getElementById('timer'); if(t) t.textContent=`Time Left: ${timeLeft}s`; if(timeLeft<=0) goNext(true)},1000) }
+
+  function quiz(){
+    const q=currentQuestions[currentIndex], subject=subjects[selectedSubjectIndex], percent=((currentIndex+1)/currentQuestions.length)*100;
+    app.innerHTML=`<div class="container"><div class="card"><div class="topbar"><div class="pill">${subject.name} Quiz</div><div class="pill" id="timer">Time Left: ${timeLeft}s</div><div class="pill">Score: ${score}</div></div><div class="progress-wrap"><div class="progress-fill" style="width:${percent}%"></div></div><h2>Question ${currentIndex+1} of ${currentQuestions.length}</h2><p><b>${q.question}</b></p><div id="options">${q.options.map(o=>`<button class="option answer-btn" data-answer="${o}">${o}</button>`).join('')}</div><div><button class="gray-btn" id="prevBtn" ${currentIndex===0?'disabled':''}>Previous</button><button class="blue-btn" id="nextBtn">Next</button><button class="green-btn" id="finishBtn">Finish</button></div></div></div>`;
+    document.querySelectorAll('.answer-btn').forEach(b=>b.onclick=()=>selectAnswer(b.dataset.answer));
+    document.getElementById('prevBtn').onclick=goPrevious;
+    document.getElementById('nextBtn').onclick=()=>goNext(false);
+    document.getElementById('finishBtn').onclick=finishQuiz;
+  }
+
+  function selectAnswer(sel){
+    const q=currentQuestions[currentIndex];
+    userAnswers[currentIndex]=sel;
+    document.querySelectorAll('.answer-btn').forEach(b=>{b.disabled=true; if(b.dataset.answer===q.answer) b.classList.add('correct'); if(b.dataset.answer===sel && sel!==q.answer) b.classList.add('wrong')});
+    if(sel===q.answer) score++;
+  }
+  function goNext(timerMode){ if(currentIndex>=currentQuestions.length-1){ finishQuiz(); return } if(timerMode && !userAnswers[currentIndex]) userAnswers[currentIndex]=''; currentIndex++; timeLeft=15; render() }
+  function goPrevious(){ if(currentIndex>0){currentIndex--; timeLeft=15; render()} }
+  function finishQuiz(){ clearInterval(timer); saveScore(subjects[selectedSubjectIndex].name,score); page='result'; render() }
+
+  function result(){
+    app.innerHTML=`<div class="container"><div class="card"><h2>Quiz Completed</h2><div class="score">${score} / ${currentQuestions.length}</div><p class="small">Score saved in browser storage.</p><h3>Review Answers</h3>${currentQuestions.map((q,i)=>`<div class="chapter"><div class="content"><p><b>Q${i+1}. ${q.question}</b></p><p>Your answer: ${userAnswers[i]||'Not answered'}</p><p>Correct answer: ${q.answer}</p></div></div>`).join('')}<button class="green-btn" id="backDashBtn">Back to Dashboard</button></div></div>`;
+    document.getElementById('backDashBtn').onclick=()=>{page='dashboard'; render()}
+  }
+
+  function progressPage(){
+    const sc=scores(), data=subjects.map(s=>{const completed=s.notes.filter(n=>done(s.name,n.chapter)).length,total=s.notes.length,arr=sc[s.name]||[],avg=arr.length?Math.round(arr.reduce((a,b)=>a+b,0)/arr.length):0; return {...s,completed,total,avg}});
+    app.innerHTML=`<div class="container"><div class="card topbar"><div><h2>Progress Dashboard</h2><p class="small">Saved progress and quiz scores.</p></div><div class="nav">${navButtons()}</div></div><div class="card"><h3>Progress Overview</h3>${data.map(d=>`<div class="chapter"><div class="content"><b>${d.name}</b><div class="small">Chapters: ${d.completed}/${d.total}</div><div class="small">Average quiz score: ${d.avg}</div><div class="progress-wrap"><div class="progress-fill" style="width:${Math.round(d.completed/d.total*100)}%"></div></div></div></div>`).join('')}<h3>Badges</h3><div class="badge-grid"><div class="badge ${(badges().Beginner)?'':'locked'}"><b>Beginner</b><div class="small">10 points</div></div><div class="badge ${(badges().Explorer)?'':'locked'}"><b>Explorer</b><div class="small">50 points</div></div><div class="badge ${(badges().Champion)?'':'locked'}"><b>Champion</b><div class="small">100 points</div></div><div class="badge ${(badges().Streak7)?'':'locked'}"><b>Streak 7</b><div class="small">7-day streak</div></div></div><div class="small" style="margin-top:12px;">Points: ${points} | Streak: ${streak} days | Level: ${Math.floor(points/100)+1}</div><div class="levelbar"><div class="levelfill" style="width:${Math.min(100, points % 100)}%"></div></div></div></div>`; bindNav()
+  }
+
+  function exam(){
+    app.innerHTML=`<div class="container"><div class="card topbar"><div><h2>Exam Revision</h2><p class="small">Offline paper viewer.</p></div><div class="nav">${navButtons()}</div></div><div class="card"><div class="paper-controls"><select id="examSubject">${Object.keys(examPapers).map(s=>`<option value="${s}">${s}</option>`).join('')}</select><button class="blue-btn" id="showPaperBtn">Show Paper</button></div><div id="paperArea"></div></div></div>`;
+    bindNav(); document.getElementById('showPaperBtn').onclick=showPaper; showPaper()
+  }
+  function showPaper(){
+    const p=examPapers[document.getElementById('examSubject').value][0];
+    document.getElementById('paperArea').innerHTML=`<div class="paper"><h2>${p.title}</h2><div class="exam-meta"><div class="pill">Time: 3 Hours</div><div class="pill">Maximum Marks: ${p.total}</div></div><p class="small">General Instructions: Read all questions carefully. Attempt all sections.</p>${p.sections.map(sec=>`<div class="section-title">${sec.name} (${sec.marks} Marks)</div>${sec.qs.map(q=>`<div class="note">${q}</div>`).join('')}`).join('')}</div>`
+  }
+
+  function notesPage(){
+    const notes=JSON.parse(localStorage.getItem(k.notes)||'[]');
+    app.innerHTML=`<div class="container"><div class="card topbar"><div><h2>Notes</h2><p class="small">Type notes only in offline version.</p></div><div class="nav">${navButtons()}</div></div><div class="card"><textarea id="noteText" rows="5" placeholder="Type a note..."></textarea><button class="green-btn" id="saveNote">Save Note</button></div><div class="card"><h3>Saved Notes</h3>${notes.length?notes.map((n,i)=>`<div class="chapter"><div class="content"><b>Note ${i+1}</b><div style="padding:12px 0">${escapeHTML(n)}</div></div></div>`).join(''):'<p class="small">No notes saved yet.</p>'}</div></div>`;
+    bindNav(); document.getElementById('saveNote').onclick=()=>{const v=document.getElementById('noteText').value.trim(); if(!v) return; notes.unshift(v); localStorage.setItem(k.notes,JSON.stringify(notes.slice(0,20))); awardPoints(5); render()}
+  }
+
+  function getCards(){
+    const s=JSON.parse(localStorage.getItem(k.flash)||'null');
+    if(s&&s.length) return s;
+    const seed=[
+      {id:1,subject:'Mathematics',topic:'Squares and Cubes',front:'What is 12²?',back:'144',interval:0,due:todayISO(),ease:2.5,reps:0,lapses:0,mastered:false},
+      {id:2,subject:'Science',topic:'Plants',front:'Which part absorbs water?',back:'Root',interval:0,due:todayISO(),ease:2.5,reps:0,lapses:0,mastered:false},
+      {id:3,subject:'SST',topic:'Resources',front:'What is a natural resource?',back:'A resource found in nature',interval:0,due:todayISO(),ease:2.5,reps:0,lapses:0,mastered:false},
+      {id:4,subject:'Marathi',topic:'Grammar',front:'समानार्थी शब्द for "सुंदर"',back:'छान / रमणीय',interval:0,due:todayISO(),ease:2.5,reps:0,lapses:0,mastered:false}
+    ];
+    localStorage.setItem(k.flash,JSON.stringify(seed)); return seed
+  }
+  function saveCards(){localStorage.setItem(k.flash,JSON.stringify(cards))}
+  function filteredCards(){let arr=cards.slice(); if(subjectChoice!=='All') arr=arr.filter(c=>c.subject===subjectChoice); return arr}
+  function dueCards(){const t=todayISO(); return filteredCards().filter(c=>c.due<=t).sort((a,b)=>a.due.localeCompare(b.due))}
+  function currentCard(){const arr=dueCards().length?dueCards():filteredCards(); if(!arr.length) return null; flashIndex=Math.max(0,Math.min(flashIndex,arr.length-1)); return arr[flashIndex]}
+  function scheduleCard(card,r){
+    const map={again:{interval:0,easeDelta:-.2,lapses:1},hard:{interval:Math.max(1,Math.round((card.interval||1)*1.2)),easeDelta:-.05,lapses:0},good:{interval:card.interval?Math.max(1,Math.round(card.interval*card.ease)):1,easeDelta:0,lapses:0},easy:{interval:card.interval?Math.max(2,Math.round(card.interval*card.ease*1.3)):2,easeDelta:.15,lapses:0}}[r];
+    card.reps=(card.reps||0)+1; card.ease=Math.min(3,Math.max(1.3,(card.ease||2.5)+map.easeDelta));
+    card.lapses=(card.lapses||0)+map.lapses; card.interval=map.interval; card.due=addDays(todayISO(),map.interval);
+    card.mastered=card.reps>=5&&card.ease>=2.3&&card.lapses===0; saveCards(); awardPoints(r==='easy'?3:r==='good'?2:1)
+  }
+
+  function flashcardsPage(){
+    cards=getCards(); const arr=dueCards().length?dueCards():filteredCards();
+    app.innerHTML=`<div class="container"><div class="card topbar"><div><h2>Flashcards</h2><p class="small">Flip cards and review offline.</p></div><div class="nav">${navButtons()}</div></div><div class="split"><div class="card"><div class="topbar" style="margin-bottom:10px;"><div></div><div class="nav"><select id="subjectFilter"><option value="All">All Subjects</option><option>Mathematics</option><option>Science</option><option>SST</option><option>Marathi</option></select><button id="prevFlash">Previous</button><button id="nextFlash">Next</button></div></div><div class="flashcard" id="flashCard">${arr.length ? (flipped ? `<div><b>${arr[flashIndex].subject}</b><br><br>${arr[flashIndex].back}</div>` : `<div><b>${arr[flashIndex].subject}</b><br><br>${arr[flashIndex].front}</div>`) : 'No cards available.'}</div><div class="controls"><button class="red-btn" id="againFlash">Again</button><button class="amber-btn" id="hardFlash">Hard</button><button class="green-btn" id="goodFlash">Good</button><button class="blue-btn" id="easyFlash">Easy</button></div><div class="meta-row" id="flashMeta"></div></div><div class="card"><h2>Add Card</h2><input id="newSubject" placeholder="Subject" /><input id="newTopic" placeholder="Topic" /><input id="newFront" placeholder="Front" /><input id="newBack" placeholder="Back" /><button class="green-btn" id="saveCardBtn">Save Card</button></div></div></div>`;
+    bindNav();
+    document.getElementById('subjectFilter').value=subjectChoice;
+    document.getElementById('subjectFilter').onchange=e=>{subjectChoice=e.target.value; flashIndex=0; flipped=false; render()};
+    document.getElementById('flashCard').onclick=()=>{flipped=!flipped; render()};
+    document.getElementById('prevFlash').onclick=()=>{flashIndex=Math.max(0,flashIndex-1); flipped=false; render()};
+    document.getElementById('nextFlash').onclick=()=>{flashIndex=Math.min(arr.length-1,flashIndex+1); flipped=false; render()};
+    document.getElementById('againFlash').onclick=()=>{const c=currentCard(); if(c) scheduleCard(c,'again')};
+    document.getElementById('hardFlash').onclick=()=>{const c=currentCard(); if(c) scheduleCard(c,'hard')};
+    document.getElementById('goodFlash').onclick=()=>{const c=currentCard(); if(c) scheduleCard(c,'good')};
+    document.getElementById('easyFlash').onclick=()=>{const c=currentCard(); if(c) scheduleCard(c,'easy')};
+    document.getElementById('saveCardBtn').onclick=()=>{
+      const subject=document.getElementById('newSubject').value.trim(),topic=document.getElementById('newTopic').value.trim(),front=document.getElementById('newFront').value.trim(),back=document.getElementById('newBack').value.trim();
+      if(!subject||!topic||!front||!back) return;
+      cards.unshift({id:Date.now(),subject,topic,front,back,interval:0,due:todayISO(),ease:2.5,reps:0,lapses:0,mastered:false}); saveCards(); render()
+    };
+    const c=currentCard();
+    document.getElementById('flashMeta').innerHTML=c?`<span class="tag">${c.topic}</span><span class="tag">Due: ${c.due}</span><span class="tag">Interval: ${c.interval||0}</span><span class="tag">Ease: ${c.ease.toFixed(2)}</span><span class="tag">${c.mastered?'Mastered':'Learning'}</span>`:'';
+  }
+
+  function plannerPage(){
+    const q=(document.getElementById('plannerSearch')?.value||'').toLowerCase(), all=filteredCards().filter(c=>`${c.subject} ${c.topic} ${c.front} ${c.back}`.toLowerCase().includes(q)), t=todayISO(), tm=addDays(t,1);
+    const dueToday=all.filter(c=>c.due<=t), dueTomorrow=all.filter(c=>c.due===tm), later=all.filter(c=>c.due>tm);
+    app.innerHTML=`<div class="container"><div class="card topbar"><div><h2>Revision Planner</h2><p class="small">Cards due today, tomorrow, and later.</p></div><div class="nav">${navButtons()}</div></div><div class="card"><input id="plannerSearch" placeholder="Search cards or topics..." /><div class="section-title">Due Today</div><div>${listCards(dueToday)}</div><div class="section-title">Due Tomorrow</div><div>${listCards(dueTomorrow)}</div><div class="section-title">Later</div><div>${listCards(later)}</div></div></div>`;
+    bindNav(); document.getElementById('plannerSearch').value=q; document.getElementById('plannerSearch').oninput=plannerPage
+  }
+  function listCards(arr){return arr.length?arr.map(c=>`<div class="chapter"><div class="content"><b>${c.subject}</b> - ${c.topic}<div class="small">${escapeHTML(c.front)}</div><div class="small">Due: ${c.due} | Reps: ${c.reps||0} | Ease: ${(c.ease||2.5).toFixed(2)}</div></div></div>`).join(''):`<div class="note">Nothing here.</div>`}
+  function escapeHTML(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+
+  function settings(){
+    app.innerHTML=`<div class="container"><div class="card topbar"><div><h2>Settings</h2><p class="small">Theme and reset.</p></div><div class="nav">${navButtons()}</div></div><div class="card"><div class="theme-row"><button class="blue-btn" id="lightBtn">Light</button><button class="gray-btn" id="darkBtn">Dark</button></div><div class="toolbar"><button class="blue-btn" id="resetBtn">Reset Progress</button></div></div></div>`;
+    bindNav();
+    document.getElementById('lightBtn').onclick=()=>{localStorage.setItem('theme','light');document.body.classList.remove('dark')}
+    document.getElementById('darkBtn').onclick=()=>{localStorage.setItem('theme','dark');document.body.classList.add('dark')}
+    document.getElementById('resetBtn').onclick=()=>{if(confirm('Reset all saved progress and data?')){localStorage.clear(); location.reload()}}
+  }
+
+  function init(){
+    if(!localStorage.getItem('theme')) localStorage.setItem('theme','light');
+    document.body.classList.toggle('dark', localStorage.getItem('theme')==='dark');
+    cards=getCards();
+    render();
+  }
+  init();
+})();
+</script>
+</body>
+</html>
